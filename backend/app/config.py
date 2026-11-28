@@ -8,7 +8,21 @@ load_dotenv()
 
 # MySQL example: mysql+pymysql://cooking:password@127.0.0.1:3306/cooking_nexus
 # Falls back to a local SQLite file so the app runs without MySQL installed.
-DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///./cooking_nexus.db")
+DATABASE_URL = os.getenv("DATABASE_URL") or "sqlite:///./cooking_nexus.db"
+
+if DATABASE_URL.startswith("postgresql://"):
+    DATABASE_URL = DATABASE_URL.replace(
+        "postgresql://",
+        "postgresql+psycopg://",
+        1,
+    )
+
+if DATABASE_URL.startswith("postgres://"):
+    DATABASE_URL = DATABASE_URL.replace(
+        "postgres://",
+        "postgresql+psycopg://",
+        1,
+    )
 
 JWT_SECRET = os.getenv("JWT_SECRET", "")
 if not JWT_SECRET:
