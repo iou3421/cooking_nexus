@@ -5,7 +5,7 @@ That means a field can be left out, but sending an explicit null is rejected.
 Only fields that are allowed to be empty (like expiration_date) accept null.
 """
 from datetime import date
-
+from typing import Annotated
 from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
 
@@ -96,6 +96,7 @@ class ShoppingOut(BaseModel):
 
 # ---------- Recipes ----------
 
+RecipeInstruction = Annotated[str, Field(max_length=2000)]
 class Ingredient(Input):
     name: str = Field(min_length=1, max_length=100)
 
@@ -111,7 +112,7 @@ class CommunityRecipeIn(Input):
     title: str = Field(min_length=1, max_length=120)
     description: str = Field("", max_length=700)
     ingredients: list[Ingredient] = Field(default_factory=list, max_length=50)
-    instructions: list[str] = Field(default_factory=list, max_length=50)
+    instructions: list[RecipeInstruction] = Field(default_factory=list,max_length=50)
     prep_time_minutes: int = Field(30, ge=1, le=999)
     dietary_tags: list[str] = Field(default_factory=list, max_length=10)
 
@@ -120,7 +121,7 @@ class CommunityRecipeUpdate(Input):
     title: str = Field(None, min_length=1, max_length=120)
     description: str = Field(None, max_length=700)
     ingredients: list[Ingredient] = Field(None, max_length=50)
-    instructions: list[str] = Field(None, max_length=50)
+    instructions: list[RecipeInstruction] = Field(None,max_length=50)
     prep_time_minutes: int = Field(None, ge=1, le=999)
     dietary_tags: list[str] = Field(None, max_length=10)
 
