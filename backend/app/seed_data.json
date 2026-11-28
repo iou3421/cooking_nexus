@@ -1,0 +1,331 @@
+{
+  "recipes": [
+    {
+      "title": "Tomato Spinach Pasta",
+      "description": "A quick skillet pasta with wilted spinach and juicy tomatoes.",
+      "image_url": "/images/pasta.jpg",
+      "source_type": "sample",
+      "source_label": "Sample recipe • Demo only",
+      "prep_time_minutes": 25,
+      "cost_band": "low",
+      "dietary_tags": [
+        "Vegetarian"
+      ],
+      "ingredients": [
+        {
+          "name": "Spinach"
+        },
+        {
+          "name": "Tomatoes"
+        },
+        {
+          "name": "Pasta"
+        },
+        {
+          "name": "Parmesan"
+        },
+        {
+          "name": "Garlic"
+        }
+      ],
+      "instructions": [
+        "Cook pasta according to package directions.",
+        "Sauté garlic and tomatoes in olive oil.",
+        "Add spinach until wilted.",
+        "Toss with drained pasta and parmesan."
+      ]
+    },
+    {
+      "title": "Vegetable Fried Rice",
+      "description": "A great use for leftover rice and mixed vegetables.",
+      "image_url": "/images/fried-rice.jpg",
+      "source_type": "sample",
+      "source_label": "Sample recipe • Demo only",
+      "prep_time_minutes": 20,
+      "cost_band": "low",
+      "dietary_tags": [
+        "Vegetarian",
+        "Dairy-free"
+      ],
+      "ingredients": [
+        {
+          "name": "Rice"
+        },
+        {
+          "name": "Carrots"
+        },
+        {
+          "name": "Peas"
+        },
+        {
+          "name": "Onions"
+        },
+        {
+          "name": "Soy Sauce"
+        }
+      ],
+      "instructions": [
+        "Sauté vegetables until tender.",
+        "Add cooked rice and stir-fry.",
+        "Season with soy sauce."
+      ]
+    },
+    {
+      "title": "Quick Lentil Soup",
+      "description": "Comforting lentils, carrots, tomato and broth.",
+      "image_url": "/images/lentil-soup.jpg",
+      "source_type": "sample",
+      "source_label": "Sample recipe • Demo only",
+      "prep_time_minutes": 35,
+      "cost_band": "low",
+      "dietary_tags": [
+        "Vegetarian",
+        "Vegan",
+        "Gluten-free",
+        "Dairy-free"
+      ],
+      "ingredients": [
+        {
+          "name": "Lentils"
+        },
+        {
+          "name": "Carrots"
+        },
+        {
+          "name": "Onions"
+        },
+        {
+          "name": "Tomatoes"
+        },
+        {
+          "name": "Vegetable Broth"
+        }
+      ],
+      "instructions": [
+        "Simmer lentils and vegetables in broth until tender.",
+        "Season and serve."
+      ]
+    },
+    {
+      "title": "Chickpea Coconut Curry",
+      "description": "Creamy, flavorful curry with pantry-friendly ingredients.",
+      "image_url": "/images/curry.jpg",
+      "source_type": "sample",
+      "source_label": "Sample recipe • Demo only",
+      "prep_time_minutes": 30,
+      "cost_band": "low",
+      "dietary_tags": [
+        "Vegetarian",
+        "Vegan",
+        "Gluten-free",
+        "Dairy-free"
+      ],
+      "ingredients": [
+        {
+          "name": "Chickpeas"
+        },
+        {
+          "name": "Coconut Milk"
+        },
+        {
+          "name": "Onions"
+        },
+        {
+          "name": "Garlic"
+        },
+        {
+          "name": "Curry Paste"
+        }
+      ],
+      "instructions": [
+        "Cook onions and garlic.",
+        "Add curry paste, chickpeas and coconut milk.",
+        "Simmer and season to taste."
+      ]
+    },
+    {
+      "title": "Black Bean Quesadillas",
+      "description": "Crisp tortillas filled with black beans and cheese.",
+      "image_url": "/images/quesadillas.jpg",
+      "source_type": "sample",
+      "source_label": "Sample recipe • Demo only",
+      "prep_time_minutes": 15,
+      "cost_band": "low",
+      "dietary_tags": [
+        "Vegetarian"
+      ],
+      "ingredients": [
+        {
+          "name": "Black Beans"
+        },
+        {
+          "name": "Tortillas"
+        },
+        {
+          "name": "Cheese"
+        },
+        {
+          "name": "Onions"
+        },
+        {
+          "name": "Bell Pepper"
+        }
+      ],
+      "instructions": [
+        "Fill tortillas with black beans and cheese.",
+        "Pan-toast on both sides until golden."
+      ]
+    },
+    {
+      "title": "Roasted Vegetable Sheet Pan",
+      "description": "Easy roasted vegetables with crisp edges and herbs.",
+      "image_url": "/images/vegetables.jpg",
+      "source_type": "sample",
+      "source_label": "Sample recipe • Demo only",
+      "prep_time_minutes": 40,
+      "cost_band": "low",
+      "dietary_tags": [
+        "Vegetarian",
+        "Vegan",
+        "Gluten-free",
+        "Dairy-free"
+      ],
+      "ingredients": [
+        {
+          "name": "Broccoli"
+        },
+        {
+          "name": "Carrots"
+        },
+        {
+          "name": "Potatoes"
+        },
+        {
+          "name": "Onions"
+        },
+        {
+          "name": "Olive Oil"
+        }
+      ],
+      "instructions": [
+        "Chop the vegetables.",
+        "Coat with oil and seasonings.",
+        "Roast at 425°F until tender."
+      ]
+    }
+  ],
+  "pantry": [
+    {
+      "name": "Rice",
+      "quantity": 2,
+      "unit": "lb"
+    },
+    {
+      "name": "Chicken",
+      "quantity": 1.5,
+      "unit": "lb"
+    },
+    {
+      "name": "Yogurt",
+      "quantity": 4,
+      "unit": "cups"
+    },
+    {
+      "name": "Carrots",
+      "quantity": 6,
+      "unit": "whole"
+    },
+    {
+      "name": "Tomatoes",
+      "quantity": 5,
+      "unit": "whole"
+    },
+    {
+      "name": "Spinach",
+      "quantity": 1,
+      "unit": "bag"
+    },
+    {
+      "name": "Milk",
+      "quantity": 1,
+      "unit": "gal"
+    }
+  ],
+  "posts": [
+    {
+      "author_name": "Alex",
+      "title": "Spicy Chicken Rice",
+      "description": "Simple weeknight recipe with pantry staples.",
+      "image_url": "/images/chicken-rice.jpg",
+      "ingredients": [
+        {
+          "name": "Chicken"
+        },
+        {
+          "name": "Rice"
+        },
+        {
+          "name": "Bell Pepper"
+        }
+      ],
+      "prep_time_minutes": 30,
+      "dietary_tags": [],
+      "is_published": true,
+      "comments": [
+        {
+          "author_name": "Jordan",
+          "body": "Looks great!"
+        }
+      ]
+    },
+    {
+      "author_name": "Morgan",
+      "title": "Quick Veggie Wrap",
+      "description": "Fast vegetarian lunch idea with flexible ingredients.",
+      "image_url": "/images/veggie-wrap.jpg",
+      "ingredients": [
+        {
+          "name": "Tortilla"
+        },
+        {
+          "name": "Lettuce"
+        },
+        {
+          "name": "Carrots"
+        },
+        {
+          "name": "Hummus"
+        }
+      ],
+      "prep_time_minutes": 15,
+      "dietary_tags": [
+        "Vegetarian"
+      ],
+      "is_published": true,
+      "comments": []
+    },
+    {
+      "author_name": "Jordan",
+      "title": "Garlic Potato Bowl",
+      "description": "Crispy potatoes with garlic and herb yogurt sauce.",
+      "image_url": "/images/potato-bowl.jpg",
+      "ingredients": [
+        {
+          "name": "Potatoes"
+        },
+        {
+          "name": "Garlic"
+        },
+        {
+          "name": "Yogurt"
+        }
+      ],
+      "prep_time_minutes": 40,
+      "dietary_tags": [
+        "Vegetarian"
+      ],
+      "is_published": true,
+      "comments": []
+    }
+  ]
+}
