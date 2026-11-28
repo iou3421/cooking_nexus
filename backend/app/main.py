@@ -1,5 +1,6 @@
 """Cooking Nexus API. Run with:  uvicorn app.main:app --reload"""
 from contextlib import asynccontextmanager
+from fastapi.exceptions import RequestValidationError
 
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
@@ -19,6 +20,24 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(title="Cooking Nexus API", lifespan=lifespan)
 
+@app.exception_handler(RequestValidationError)
+async def safe_validation_error(
+    request: Request,
+    exc: RequestValidationError
+):
+    return JSONResponse(
+        status_code=422,
+        content={
+            "detail": [
+                {
+                    "loc": list(error["loc"]),
+                    "msg": error["msg"],
+                    "type": error["type"]
+                }
+                for error in exc.errors()
+            ]
+        }
+    )
 
 @app.middleware("http")
 async def check_origin(request: Request, call_next):
