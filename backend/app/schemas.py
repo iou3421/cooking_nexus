@@ -10,7 +10,11 @@ from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
 
 class Input(BaseModel):
-    model_config = ConfigDict(str_strip_whitespace=True, extra="ignore")
+    model_config = ConfigDict(
+        str_strip_whitespace=True,
+        extra="ignore",
+        allow_inf_nan=False
+    )
 
 
 # ---------- Auth / profile ----------

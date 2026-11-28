@@ -59,7 +59,19 @@ def user_from_request(request: Request, db: Session) -> User | None:
     if not token:
         return None
     try:
-        payload = jwt.decode(token, config.JWT_SECRET, algorithms=[config.JWT_ALGORITHM])
+        payload = jwt.decode(
+    token,
+    config.JWT_SECRET,
+    algorithms=[config.JWT_ALGORITHM],
+    options={
+        "require": [
+            "sub",
+            "ver",
+            "iat",
+            "exp"
+        ]
+    }
+)
         user = db.get(User, int(payload["sub"]))
     except (jwt.PyJWTError, KeyError, ValueError):
         return None

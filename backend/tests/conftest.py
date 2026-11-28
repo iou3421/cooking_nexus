@@ -1,8 +1,8 @@
 """Shared test setup: tests never talk to a real model, whatever is in your .env."""
 import os
 
-os.environ.setdefault("DATABASE_URL", "sqlite:///./test.db")
-os.environ.setdefault("JWT_SECRET", "test-secret-that-is-at-least-32-bytes-long")
+os.environ["DATABASE_URL"] = "sqlite:///./test.db"
+os.environ["JWT_SECRET"] = "test-secret-that-is-at-least-32-bytes-long"
 
 import pytest
 
