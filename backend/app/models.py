@@ -23,6 +23,33 @@ class User(Base):
     token_version: Mapped[int] = mapped_column(Integer, default=0)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=now)
 
+class LoginRateLimit(Base):
+    """Persistent login attempt counters."""
+
+    __tablename__ = "login_rate_limits"
+
+    key: Mapped[str] = mapped_column(
+        String(64),
+        primary_key=True
+    )
+
+    window_start: Mapped[int] = mapped_column(
+        Integer,
+        primary_key=True
+    )
+
+    attempts: Mapped[int] = mapped_column(
+        Integer,
+        default=0,
+        nullable=False
+    )
+
+    expires_at: Mapped[int] = mapped_column(
+        Integer,
+        index=True,
+        nullable=False
+    )
+
 
 class PantryItem(Base):
     __tablename__ = "pantry_items"

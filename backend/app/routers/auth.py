@@ -2,7 +2,7 @@
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from sqlalchemy import select
 from sqlalchemy.orm import Session
-
+from app.rate_limit import check_login_rate_limit
 from app.database import get_db
 from app.models import User
 from app.schemas import LoginIn, MeUpdate, RegisterIn, UserOut
@@ -25,17 +25,52 @@ def register(data: RegisterIn, db: Session = Depends(get_db)):
     return user
 
 
-@router.post("/auth/login", response_model=UserOut)
-def login(data: LoginIn, response: Response, db: Session = Depends(get_db)):
-    user = db.scalar(select(User).where(User.email == data.email.lower()))
-    if user is None:
-        verify_password(data.password, DUMMY_HASH)  # keep timing similar
-        raise HTTPException(status_code=401, detail="Invalid email or password.")
-    if not verify_password(data.password, user.password_hash):
-        raise HTTPException(status_code=401, detail="Invalid email or password.")
-    set_session_cookie(response, user)
-    return user
 
+
+@router.post("/auth/login", response_model=UserOut)
+def login(
+    data: LoginIn,
+    request: Request,
+    response: Response,
+    db: Session = Depends(get_db)
+):
+    email = data.email.lower()
+
+    check_login_rate_limit(
+        db,
+        request,
+        email
+    )
+
+    user = db.scalar(
+        select(User).where(
+            User.email == email
+        )
+    )
+
+    if user is None:
+        verify_password(
+            data.password,
+            DUMMY_HASH
+        )
+
+        raise HTTPException(
+            status_code=401,
+            detail="Invalid email or password."
+        )
+
+    if not verify_password(
+        data.password,
+        user.password_hash
+    ):
+        raise HTTPException(
+            status_code=401,
+            detail="Invalid email or password."
+        )
+
+    set_session_cookie(response, user)
+
+    return user
 
 @router.post("/auth/logout", status_code=204)
 def logout(request: Request, response: Response, db: Session = Depends(get_db)):

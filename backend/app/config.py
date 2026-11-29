@@ -52,3 +52,8 @@ LLM_MODEL = os.getenv("LLM_MODEL", "gemma3:4b")
 LLM_TIMEOUT_SECONDS = float(os.getenv("LLM_TIMEOUT_SECONDS", "10"))
 LLM_TOP_N = int(os.getenv("LLM_TOP_N", "4"))          # how many top recipes get a reason
 LLM_KEEP_ALIVE = os.getenv("LLM_KEEP_ALIVE", "30m")   # keep the model loaded between requests
+
+# Login rate limiting
+LOGIN_RATE_WINDOW_SECONDS = 15 * 60
+LOGIN_RATE_EMAIL_LIMIT = 5
+LOGIN_RATE_IP_LIMIT = 30
