@@ -3,8 +3,9 @@
 Adds the frontend's sample recipes, a demo account with a pantry, and a few
 published community posts. Safe to run more than once (skips existing data).
 
-Demo login: demo@cookingnexus.local / demo-password
-"""
+Local SQLite demo login: demo@cookingnexus.local / demo-password"""
+
+
 import json
 import secrets
 from datetime import date, timedelta

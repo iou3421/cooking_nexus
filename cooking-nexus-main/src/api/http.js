@@ -1,22 +1,23 @@
 // Real FastAPI adapter. No browser-side token handling: JWT stays in the
 // backend-issued HttpOnly cookie. Configure VITE_API_BASE_URL=/api.
-const BASE = (import.meta.env.VITE_API_BASE_URL || '/api').replace(/\/$/, '');
+const BASE = (import.meta.env?.VITE_API_BASE_URL || '/api').replace(/\/$/, '');
 
 export class ApiError extends Error {
   constructor(status, message) { super(message); this.name = 'ApiError'; this.status = status; }
 }
 
-export async function request(path, {method='GET', body, signal}={}) {
+export async function request(path, {method='GET', body, rawBody, contentType, responseType='json', signal}={}) {
   let response;
   try {
     response = await fetch(`${BASE}${path}`, {
       method, signal, credentials: 'include',
-      headers: { Accept: 'application/json', ...(body === undefined ? {} : {'Content-Type':'application/json'}) },
-      ...(body === undefined ? {} : {body: JSON.stringify(body)}),
+      headers: { Accept: responseType === 'blob' ? 'image/jpeg' : 'application/json', ...(rawBody !== undefined ? {'Content-Type':contentType} : body === undefined ? {} : {'Content-Type':'application/json'}) },
+      ...(rawBody !== undefined ? {body:rawBody} : body === undefined ? {} : {body: JSON.stringify(body)}),
     });
   } catch (e) {
     throw new ApiError(0, 'Cannot reach the API. Start FastAPI or switch to VITE_DATA_MODE=mock.');
   }
+  if (response.ok && responseType === 'blob') return response.blob();
   const raw = await response.text();
   let data = null;
   if (raw) { try { data = JSON.parse(raw); } catch { data = raw; } }
@@ -47,6 +48,11 @@ export const httpApi = {
     create: values => request('/pantry',{method:'POST',body:values}),
     update: (id,values) => request(`/pantry/${enc(id)}`,{method:'PATCH',body:values}),
     remove: id => request(`/pantry/${enc(id)}`,{method:'DELETE'}),
+    imageLibrary: async () => arr(await request('/pantry/image-library')),
+    selectPhoto: (id,image_key) => request(`/pantry/${enc(id)}/photo/library`,{method:'POST',body:{image_key}}),
+    uploadPhoto: (id,file) => request(`/pantry/${enc(id)}/photo`,{method:'POST',rawBody:file,contentType:file.type}),
+    getPhoto: (id,signal) => request(`/pantry/${enc(id)}/photo`,{responseType:'blob',signal}),
+    removePhoto: id => request(`/pantry/${enc(id)}/photo`,{method:'DELETE'}),
   },
   recipes: {
     discover: async values => arr(await request('/recipes/discover',{method:'POST',body:values}), 'recipes'),

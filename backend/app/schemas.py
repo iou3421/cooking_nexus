@@ -59,6 +59,10 @@ class PantryUpdate(Input):
     expiration_date: date | None = None
 
 
+class PantryLibraryIn(Input):
+    image_key: str = Field(min_length=1, max_length=50)
+
+
 class PantryOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
     id: int
@@ -67,6 +71,8 @@ class PantryOut(BaseModel):
     quantity: float
     unit: str
     expiration_date: date | None
+    image_key: str | None = None
+    has_custom_photo: bool = False
 
 
 # ---------- Shopping list ----------

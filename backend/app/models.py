@@ -1,7 +1,7 @@
 """Database tables."""
 from datetime import date, datetime, timezone
 
-from sqlalchemy import JSON, Boolean, Date, DateTime, Float, ForeignKey, Integer, String, Text, UniqueConstraint
+from sqlalchemy import JSON, Boolean, Date, DateTime, Float, ForeignKey, Integer, LargeBinary, String, Text, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database import Base
@@ -34,6 +34,31 @@ class PantryItem(Base):
     unit: Mapped[str] = mapped_column(String(20), default="")
     # Optional. Only ever set by the user, never guessed.
     expiration_date: Mapped[date | None] = mapped_column(Date, nullable=True)
+
+
+    photo: Mapped["PantryPhoto | None"] = relationship(
+        cascade="all, delete-orphan", uselist=False
+    )
+
+    @property
+    def image_key(self) -> str | None:
+        return self.photo.library_key if self.photo else None
+
+    @property
+    def has_custom_photo(self) -> bool:
+        return self.photo is not None and self.photo.library_key is None
+
+
+class PantryPhoto(Base):
+    """One optional photo per pantry item; ownership follows its pantry item."""
+    __tablename__ = "pantry_photos"
+
+    pantry_item_id: Mapped[int] = mapped_column(
+        ForeignKey("pantry_items.id", ondelete="CASCADE"), primary_key=True
+    )
+    library_key: Mapped[str | None] = mapped_column(String(50), nullable=True)
+    # Do not fetch image bytes when listing pantry items.
+    image_data: Mapped[bytes | None] = mapped_column(LargeBinary, nullable=True, deferred=True)
 
 
 class Recipe(Base):

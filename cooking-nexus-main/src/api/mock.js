@@ -1,3 +1,4 @@
+import {pantryCatalog} from '../lib/pantryCatalog.js';
 import { makeInitialStore, DEMO_USER } from '../demo/seed.js';
 import { ingredientsMissing, normalizeIngredient } from '../lib/utils.js';
 
@@ -52,6 +53,11 @@ export const mockApi = {
     create: values => transaction(data => {const user=requireUser(data); const item={id:id(), user_id:user.id, name:values.name, quantity:Number(values.quantity), unit:values.unit || '', expiration_date:values.expiration_date || null}; data.pantry.push(item); return item;}),
     update: (itemId, changes) => transaction(data => {const user=requireUser(data);const item=requireOwned(data.pantry,itemId,user.id); Object.assign(item,changes);if ('quantity' in changes) item.quantity=Number(changes.quantity);return item;}),
     remove: itemId => transaction(data => {const user=requireUser(data);requireOwned(data.pantry,itemId,user.id);data.pantry = data.pantry.filter(p=>String(p.id)!==String(itemId));return {ok:true};}),
+    imageLibrary: () => query(data => {requireUser(data);return pantryCatalog;}),
+    selectPhoto: (itemId,key) => transaction(data => {const u=requireUser(data);const item=requireOwned(data.pantry,itemId,u.id);if(!pantryCatalog.some(e=>e.key===key))throw new Error('Unknown library image.');item.image_key=key;item.has_custom_photo=false;return item;}),
+    removePhoto: itemId => transaction(data => {const u=requireUser(data);const item=requireOwned(data.pantry,itemId,u.id);item.image_key=null;item.has_custom_photo=false;return item;}),
+    uploadPhoto: async () => {throw new Error('Private photo uploads require the real backend.');},
+    getPhoto: async () => {throw new Error('Private photo uploads require the real backend.');},
   },
   recipes: {
     discover: ({search='', dietary_tags=[],quick=false,budget=false}={}) => query(data => {
