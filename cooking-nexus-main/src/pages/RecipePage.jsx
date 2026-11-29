@@ -12,7 +12,19 @@ export default function RecipePage(){
  const [favorited,setFavorited]=useState(false);
  useEffect(()=>{if(data)setFavorited(data.favorites.some(f=>String(f.id)===String(recipeId)));},[data,recipeId]);
  async function toggle(){try{if(favorited)await api.favorites.remove(recipeId);else await api.favorites.add(recipeId);setFavorited(!favorited);notify(favorited?'Removed from favorites.':'Saved to favorites.');}catch(e){notify(e.message,'error');}}
- async function missing(){try{const result=await api.shopping.addMissing(data.recipe);notify(`${result.count||0} ingredients processed for your shopping list.`);}catch(e){notify(e.message,'error');}}
+ async function missing() {
+    try {
+        const result = await api.shopping.addMissing(
+        data.recipe
+        );
+
+    notify(
+      `${result.count || 0} new ingredients added to your shopping list.`
+    );
+  } catch (e) {
+    notify(e.message, 'error');
+  }
+ }
  if(loading)return <Loading label="Loading recipe…"/>;
  if(error)return <ErrorState message={error} onRetry={reload}/>;
  if(!data)return null;

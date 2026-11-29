@@ -1,4 +1,6 @@
 """Helpers that turn Recipe rows into the JSON the frontend expects."""
+import re
+
 from fastapi import HTTPException
 from sqlalchemy.orm import Session
 
@@ -6,13 +8,44 @@ from app.models import Recipe, User
 
 
 def normalize(name) -> str:
-    """Same matching rule as the frontend: lowercase, trim, drop a plural 'es'/'s'."""
-    text = str(name or "").strip().lower()
-    if text.endswith("es"):
-        text = text[:-2]
-    elif text.endswith("s"):
-        text = text[:-1]
-    return text
+    """Name-only matching; keep in sync with frontend utils.js."""
+
+    text = " ".join(str(name or "").lower().split())
+
+    if not text:
+        return ""
+
+    prefix, sep, word = text.rpartition(" ")
+
+    invariant = {
+        "asparagus", "couscous", "hummus", "molasses",
+        "citrus", "cress", "watercress", "anise",
+        "oats", "grits", "greens", "chives",
+        "species", "fish", "rice", "pasta",
+        "haggis", "miso"
+    }
+
+    if word not in invariant and not word.endswith(
+        ("ss", "us", "is")
+    ):
+        if word in {"tomatoes", "potatoes"}:
+            word = word[:-2]
+
+        elif word == "leaves":
+            word = "leaf"
+
+        elif re.search(r"[^aeiou]ies$", word):
+            word = word[:-3] + "y"
+
+        elif word.endswith(
+            ("ches", "shes", "xes", "zzes", "sses")
+        ):
+            word = word[:-2]
+
+        elif len(word) > 2 and word.endswith("s"):
+            word = word[:-1]
+
+    return prefix + sep + word
 
 
 def can_view(recipe: Recipe, user: User) -> bool:

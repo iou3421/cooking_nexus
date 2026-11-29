@@ -1,6 +1,6 @@
 import {pantryCatalog} from '../lib/pantryCatalog.js';
 import { makeInitialStore, DEMO_USER } from '../demo/seed.js';
-import { ingredientsMissing, normalizeIngredient } from '../lib/utils.js';
+import {ingredientsMissing,shoppingAdditions} from '../lib/utils.js';
 
 // This store is an in-browser demo ONLY. It is not an auth system and must NOT
 // be used to protect private user data. The real backend owns all permissions.
@@ -84,9 +84,28 @@ export const mockApi = {
     update: (itemId,changes) => transaction(data=>{const u=requireUser(data);const item=requireOwned(data.shopping,itemId,u.id);Object.assign(item,changes);return item;}),
     remove: itemId => transaction(data=>{const u=requireUser(data);requireOwned(data.shopping,itemId,u.id);data.shopping=data.shopping.filter(x=>String(x.id)!==String(itemId));return {ok:true};}),
     addMissing: async (recipe) => {
-      const pantry=await mockApi.pantry.list();
-      const missing=ingredientsMissing(recipe,pantry);
-      return transaction(data => {const u=requireUser(data);missing.forEach(i=>{const name=i.name||i;if(!data.shopping.some(s=>s.user_id===u.id&&normalizeIngredient(s.name)===normalizeIngredient(name)))data.shopping.push({id:id(),user_id:u.id,name,quantity:1,unit:'',is_checked:false});});return {count:missing.length};});
+      return transaction(data => {
+        const u = requireUser(data);
+
+        const additions = shoppingAdditions(
+          recipe,
+          data.pantry.filter(p => p.user_id === u.id),
+          data.shopping.filter(s => s.user_id === u.id)
+        );
+
+        for (const item of additions) {
+          data.shopping.push({
+            id: id(),
+            user_id: u.id,
+            ...item,
+            is_checked: false
+          });
+        }
+
+        return {
+          count: additions.length
+        };
+      });
     },
   },
   community: {

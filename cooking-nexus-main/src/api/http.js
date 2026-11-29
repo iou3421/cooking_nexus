@@ -1,5 +1,9 @@
 // Real FastAPI adapter. No browser-side token handling: JWT stays in the
 // backend-issued HttpOnly cookie. Configure VITE_API_BASE_URL=/api.
+
+import { shoppingAdditions } from '../lib/utils.js';
+
+
 const BASE = (import.meta.env?.VITE_API_BASE_URL || '/api').replace(/\/$/, '');
 
 export class ApiError extends Error {
@@ -70,13 +74,27 @@ export const httpApi = {
     remove: id => request(`/shopping-list/${enc(id)}`,{method:'DELETE'}),
     // No bulk endpoint is specified by the SDD. Use existing POST in a loop.
     addMissing: async recipe => {
-      const pantry = arr(await request('/pantry'));
-      const owned = new Set(pantry.map(p => String(p.name).trim().toLowerCase()));
-      const current = arr(await request('/shopping-list'));
-      const pending = new Set(current.map(x => String(x.name).trim().toLowerCase()));
-      const missing = (recipe.ingredients || []).filter(i => !owned.has(String(i.name || i).toLowerCase()) && !pending.has(String(i.name || i).toLowerCase()));
-      for (const ingredient of missing) await request('/shopping-list', {method:'POST',body:{name:ingredient.name||ingredient,quantity:1,unit:''}});
-      return {count:missing.length};
+      const [pantry, current] = await Promise.all([
+        request('/pantry'),
+        request('/shopping-list')
+      ]);
+
+      const additions = shoppingAdditions(
+        recipe,
+        arr(pantry),
+        arr(current)
+      );
+
+      for (const item of additions) {
+        await request('/shopping-list', {
+        method: 'POST',
+        body: item
+      });
+      }
+
+      return {
+        count: additions.length
+      };
     },
   },
 

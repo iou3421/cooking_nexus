@@ -17,9 +17,114 @@ export const expiryInfo = (date) => {
     : { label: 'Normal', tone: 'success' };
 };
 
-export const normalizeIngredient = (x) => String(x ?? '').trim().toLowerCase().replace(/es$/, '').replace(/s$/, '');
-export const ingredientsOwned = (recipe, pantry) => (recipe.ingredients ?? []).filter(i => pantry.some(p => normalizeIngredient(p.name) === normalizeIngredient(i.name ?? i)));
-export const ingredientsMissing = (recipe, pantry) => (recipe.ingredients ?? []).filter(i => !pantry.some(p => normalizeIngredient(p.name) === normalizeIngredient(i.name ?? i)));
+
+const invariantWords = new Set([
+  'asparagus', 'couscous', 'hummus', 'molasses',
+  'citrus', 'cress', 'watercress', 'anise',
+  'oats', 'grits', 'greens', 'chives',
+  'species', 'fish', 'rice', 'pasta',
+  'haggis', 'miso'
+]);
+
+export const normalizeIngredient = (x) => {
+  const name = String(x ?? '')
+    .trim()
+    .toLowerCase()
+    .replace(/\s+/g, ' ');
+
+  return name.replace(/\S+$/, word => {
+    if (
+      invariantWords.has(word) ||
+      /(?:ss|us|is)$/.test(word)
+    ) {
+      return word;
+    }
+
+    if (word === 'tomatoes' || word === 'potatoes') {
+      return word.slice(0, -2);
+    }
+
+    if (word === 'leaves') {
+      return 'leaf';
+    }
+
+    if (/[^aeiou]ies$/.test(word)) {
+      return word.slice(0, -3) + 'y';
+    }
+
+    if (/(?:ches|shes|xes|zzes|sses)$/.test(word)) {
+      return word.slice(0, -2);
+    }
+
+    return word.length > 2 && word.endsWith('s')
+      ? word.slice(0, -1)
+      : word;
+  });
+};
+
+const ingredientName = ingredient => {
+  return typeof ingredient === 'string'
+    ? ingredient
+    : ingredient?.name;
+};
+
+const nameSet = items => {
+  return new Set(
+    items
+      .map(item => normalizeIngredient(ingredientName(item)))
+      .filter(Boolean)
+  );
+};
+
+export const ingredientsOwned = (recipe, pantry) => {
+  const owned = nameSet(pantry);
+
+  return (recipe.ingredients ?? []).filter(ingredient =>
+    owned.has(
+      normalizeIngredient(ingredientName(ingredient))
+    )
+  );
+};
+export const ingredientsMissing = (recipe, pantry) => {
+  const owned = nameSet(pantry);
+
+  return (recipe.ingredients ?? []).filter(ingredient =>
+    !owned.has(
+      normalizeIngredient(ingredientName(ingredient))
+    )
+  );
+};
+
+export const shoppingAdditions = (
+  recipe,
+  pantry,
+  current
+) => {
+  const seen = nameSet([...pantry, ...current]);
+  const additions = [];
+
+  for (const ingredient of recipe.ingredients ?? []) {
+    const name = String(ingredientName(ingredient) ?? '')
+      .trim()
+      .replace(/\s+/g, ' ');
+
+    const key = normalizeIngredient(name);
+
+    if (!key || seen.has(key)) {
+      continue;
+    }
+
+    seen.add(key);
+
+    additions.push({
+      name,
+      quantity: 1,
+      unit: ''
+    });
+  }
+
+  return additions;
+};
 export const getErrorMessage = (error) => error?.message || 'Something went wrong. Please try again.';
 export const timeAgo = () => 'Recently'; // demo data has no synchronized server timestamps
 export const initial = (value) => (value || '?').slice(0, 1).toUpperCase();
