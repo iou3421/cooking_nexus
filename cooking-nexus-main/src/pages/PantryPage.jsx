@@ -143,15 +143,18 @@ export default function PantryPage() {
         <div className="select-with-icon"><Filter size={17}/><select aria-label="Filter items by expiration status" value={filter} onChange={e=>setFilter(e.target.value)}><option value="all">All items</option><option value="Not tracked">Not tracked</option><option value="Expiring soon">Expiring soon</option><option value="Expired">Expired</option><option value="Normal">Normal</option></select></div>
       </div>
       {loading ? <Loading/> : error ? <ErrorState message={error} onRetry={reload}/> : rows.length ?
-        <div className="pantry-card-grid">{rows.map(item=><article className="pantry-card" key={item.id}>
-          <div className="pantry-card-image"><PantryPicture item={item}/></div>
-          <div className="pantry-card-body">
-            <h3>{item.name}</h3><p className="pantry-quantity">{item.quantity} <span className="muted">{item.unit}</span></p>
+        <ul className="pantry-item-list" aria-label="Pantry items">{rows.map(item=><li className="pantry-item-row" key={item.id}>
+          <div className="pantry-item-thumbnail"><PantryPicture item={item}/></div>
+          <div className="pantry-item-details">
+            <h3>{item.name}</h3>
+            <p className="pantry-quantity">{item.quantity} <span className="muted">{item.unit}</span></p>
+          </div>
+          <div className="pantry-item-status">
             <Status date={item.expiration_date}/>
             <p className="pantry-expiry">{item.expiration_date?`Expiration: ${humanDate(item.expiration_date)}`:'No expiration date added'}</p>
-            <div className="pantry-card-actions"><Button variant="outline" onClick={()=>useItem(item)}><Minus size={14}/> Use</Button><button className="icon-button border" title={`Edit ${item.name}`} aria-label={`Edit ${item.name}`} onClick={()=>edit(item)}><Pencil size={16}/></button><button className="icon-button border destructive" aria-label={`Delete ${item.name}`} onClick={()=>remove(item)}><Trash2 size={16}/></button></div>
           </div>
-        </article>)}</div> : <EmptyState icon={Refrigerator} title="No matching pantry items" description="Try a different filter or add your first item." action={<Button onClick={()=>edit(null)}><Plus size={17}/> Add an item</Button>}/>}
+          <div className="pantry-item-actions"><Button variant="outline" onClick={()=>useItem(item)}><Minus size={14}/> Use</Button><button className="icon-button border" title={`Edit ${item.name}`} aria-label={`Edit ${item.name}`} onClick={()=>edit(item)}><Pencil size={16}/></button><button className="icon-button border destructive" aria-label={`Delete ${item.name}`} onClick={()=>remove(item)}><Trash2 size={16}/></button></div>
+        </li>)}</ul> : <EmptyState icon={Refrigerator} title="No matching pantry items" description="Try a different filter or add your first item." action={<Button onClick={()=>edit(null)}><Plus size={17}/> Add an item</Button>}/>}
       <div className="info-note"><Info size={18}/><div><b>Expiration dates are optional.</b> Cooking Nexus only tracks dates you manually enter. Photos are for identification, not automatic recognition or food-safety checks.</div></div>
     </Panel>
     {modal && <Modal wide title={modal==='new'?'Add pantry item':`Edit ${modal.name}`} onClose={close}>
