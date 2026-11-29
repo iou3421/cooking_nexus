@@ -1,5 +1,6 @@
 import argparse
 import json
+from sqlalchemy.exc import DataError, IntegrityError, StatementError
 from pathlib import Path
 
 from sqlalchemy import select
@@ -39,6 +40,100 @@ def clean_instructions(values):
         if str(value).strip()
     ]
 
+
+def import_recipes(db, recipes):
+    """Import recipes while isolating individual failures."""
+
+    added = 0
+    duplicates = 0
+    skipped = 0
+    failed = 0
+
+    for data in recipes:
+
+        if not isinstance(data, dict):
+            skipped += 1
+            continue
+
+        title = str(data.get("title", "")).strip()
+
+        try:
+            if should_skip(data):
+                skipped += 1
+                continue
+
+            existing = db.scalar(
+                select(Recipe).where(
+                    Recipe.source_type == "cookbook",
+                    Recipe.source_label == SOURCE_LABEL,
+                    Recipe.title == title,
+                )
+            )
+
+            if existing:
+                duplicates += 1
+                continue
+
+            with db.begin_nested():
+
+                recipe = Recipe(
+                    source_type="cookbook",
+                    source_label=SOURCE_LABEL,
+
+                    author_user_id=None,
+
+                    title=title,
+
+                    description=str(
+                        data.get("description", "")
+                    ).strip(),
+
+                    image_url=None,
+
+                    ingredients=clean_ingredients(
+                        data.get("ingredients")
+                    ),
+
+                    instructions=clean_instructions(
+                        data.get("instructions")
+                    ),
+
+                    dietary_tags=data.get(
+                        "dietary_tags", []
+                    ) or [],
+
+                    prep_time_minutes=data.get(
+                        "prep_time_minutes"
+                    ),
+
+                    cost_band=data.get(
+                        "cost_band"
+                    ),
+
+                    is_published=False,
+                )
+
+                db.add(recipe)
+                db.flush()
+
+            added += 1
+
+        except (DataError, IntegrityError, StatementError,
+                ValueError, TypeError) as exc:
+
+            failed += 1
+
+            print(f"FAILED: {title}")
+            print(f"  {exc}")
+
+    db.commit()
+
+    return {
+        "added": added,
+        "duplicates": duplicates,
+        "skipped": skipped,
+        "failed": failed,
+    }
 
 def should_skip(data):
     title = str(data.get("title", "")).strip()
