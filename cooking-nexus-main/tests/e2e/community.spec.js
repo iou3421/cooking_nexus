@@ -1,0 +1,20 @@
+import { test, expect } from '@playwright/test';
+import { demoLogin } from './helpers.js';
+test('create private draft and publish to community', async ({page}) => {
+  await demoLogin(page);
+  await page.goto('/community');
+  await page.getByRole('button',{name:'Share a recipe'}).click();
+  await page.getByLabel('Recipe title').fill('Browser Test Recipe');
+  await page.getByPlaceholder("What's special about this recipe?").fill('Automated demo test');
+  await page.getByPlaceholder('Potatoes, Garlic, Olive oil, Salt').fill('Rice, Salt');
+  await page.getByPlaceholder('Chop potatoes\nSeason them\nRoast until golden').fill('Cook rice.');
+  await page.getByRole('button',{name:'Save draft'}).click();
+  await expect(page.getByRole('status')).toContainText('Private draft created');
+  await expect(page.getByText('Browser Test Recipe',{exact:true})).toHaveCount(0);
+  await page.getByRole('button',{name:'My recipes & drafts'}).click();
+  await expect(page.getByText('Browser Test Recipe',{exact:true})).toBeVisible();
+  await page.getByRole('button',{name:'Publish now'}).click();
+  await expect(page.getByRole('button',{name:'Unpublish'})).toBeVisible();
+  await page.getByRole('button',{name:'Community feed'}).click();
+  await expect(page.getByText('Browser Test Recipe',{exact:true})).toBeVisible();
+});

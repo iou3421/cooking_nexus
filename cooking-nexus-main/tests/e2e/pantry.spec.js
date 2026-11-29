@@ -1,0 +1,21 @@
+import { test, expect } from '@playwright/test';
+import { demoLogin } from './helpers.js';
+test('pantry create, edit, reload and delete', async ({page}) => {
+  await demoLogin(page);
+  await page.goto('/pantry');
+  await page.getByRole('button', {name:'Add item', exact:true}).click();
+  await page.getByPlaceholder('e.g. Tomatoes').fill('Browser Test Apple');
+  await page.getByLabel('Quantity', {exact:true}).fill('2');
+  await page.getByRole('button', {name:'No photo'}).click();
+  await page.getByRole('button', {name:'Save item'}).click();
+  await expect(page.getByRole('heading', {name:'Browser Test Apple'})).toBeVisible();
+  await page.getByRole('button', {name:'Edit Browser Test Apple'}).click();
+  await page.getByPlaceholder('e.g. Tomatoes').fill('Browser Test Pear');
+  await page.getByRole('button', {name:'Save item'}).click();
+  await expect(page.getByRole('heading', {name:'Browser Test Pear'})).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole('heading', {name:'Browser Test Pear'})).toBeVisible();
+  page.once('dialog', dialog => dialog.accept());
+  await page.getByRole('button', {name:'Delete Browser Test Pear'}).click();
+  await expect(page.getByRole('heading', {name:'Browser Test Pear'})).toHaveCount(0);
+});
