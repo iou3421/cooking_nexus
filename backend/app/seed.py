@@ -6,6 +6,7 @@ published community posts. Safe to run more than once (skips existing data).
 Demo login: demo@cookingnexus.local / demo-password
 """
 import json
+import secrets
 from datetime import date, timedelta
 from pathlib import Path
 
@@ -42,27 +43,28 @@ def main():
         for r in DATA["recipes"]:
             db.add(Recipe(**r, is_published=False))
 
-        demo = get_or_create_user(db, DEMO_EMAIL, "Demo Cook", DEMO_PASSWORD)
+        demo_password = (DEMO_PASSWORD if engine.dialect.name == "sqlite"else secrets.token_urlsafe(32))
+        demo = get_or_create_user(db,DEMO_EMAIL,"Demo Cook",demo_password)
+
+
+
         for item, days in zip(DATA["pantry"], PANTRY_EXPIRY_DAYS):
             expires = date.today() + timedelta(days=days) if days is not None else None
             db.add(PantryItem(user_id=demo.id, expiration_date=expires, **item))
 
-        # Community posts by sample users. Their accounts get random-looking passwords.
+        # Community sample accounts receive cryptographically secure random passwords.
         authors = {}
         for post in DATA["posts"]:
             name = post["author_name"]
             if name not in authors:
-                authors[name] = get_or_create_user(db, f"{name.lower()}@cookingnexus.local", name,
-                                                   f"sample-{name.lower()}-password")
+                authors[name] = get_or_create_user(db,f"{name.lower()}@cookingnexus.local",name,secrets.token_urlsafe(32))
             fields = {k: v for k, v in post.items() if k not in ("author_name", "comments", "is_published")}
             recipe = Recipe(**fields, source_type="community", author_user_id=authors[name].id, is_published=True,
                             source_label="Community recipe")
             db.add(recipe)
             db.flush()
             for c in post["comments"]:
-                commenter = authors.get(c["author_name"]) or get_or_create_user(
-                    db, f"{c['author_name'].lower()}@cookingnexus.local", c["author_name"],
-                    f"sample-{c['author_name'].lower()}-password")
+                commenter = authors.get(c["author_name"]) or get_or_create_user(db,f"{c['author_name'].lower()}@cookingnexus.local",c["author_name"],secrets.token_urlsafe(32))
                 authors[c["author_name"]] = commenter
                 db.add(Comment(recipe_id=recipe.id, user_id=commenter.id, body=c["body"]))
             # A like from every other sample author, so the feed isn't empty.
@@ -71,7 +73,11 @@ def main():
                     db.add(RecipeLike(user_id=other.id, recipe_id=recipe.id))
 
         db.commit()
-        print(f"Loaded sample data. Demo login: {DEMO_EMAIL} / {DEMO_PASSWORD}")
+        print("Loaded sample data successfully.")
+
+        if engine.dialect.name == "sqlite":
+            print(f"Local demo login: {DEMO_EMAIL} / {DEMO_PASSWORD}")
+
     finally:
         db.close()
 
