@@ -6,6 +6,7 @@ import {useToast} from '../context/ToastContext';
 import {getErrorMessage,parseTags} from '../lib/utils';
 import {PageHead,Panel,Button,Modal,Field,EmptyState,Loading,ErrorState,Tag} from '../components/UI';
 import {useResource} from '../lib/useResource';
+import {Link} from 'react-router-dom';
 
 const defaultForm={title:'',description:'',ingredients:'',instructions:'',prep_time_minutes:30,dietary_tags:''};
 const postForm=(p)=>p?{title:p.title||'',description:p.description||'',ingredients:(p.ingredients||[]).map(i=>i.name||i).join(', '),instructions:(p.instructions||[]).join('\n'),prep_time_minutes:p.prep_time_minutes||30,dietary_tags:(p.dietary_tags||[]).join(', ')}:defaultForm;
@@ -14,7 +15,25 @@ function PostCard({post,onLike,onComment,onDeleteComment,onEdit,onDelete,onPubli
  const likes=post.like_count??post.like_user_ids?.length??0;
  async function submitComment(e){e.preventDefault();const value=comment.trim();if(!value)return;const ok=await onComment(post,value);if(ok)setComment('');setShowComments(true);}
  return <article className="post-card"><div className="post-header"><div className="small-avatar">{(post.author_name||'C').slice(0,1).toUpperCase()}</div><div><b>{post.author_name||'Community cook'}</b><small>{post.is_published?'Shared recipe':'Private draft'}</small></div>{isOwner&&<div className="post-author-actions"><button className="icon-button border" title="Edit" onClick={()=>onEdit(post)}><Edit3 size={16}/></button><button className="icon-button border destructive" title="Delete" onClick={()=>onDelete(post)}><Trash2 size={16}/></button></div>}</div>
- <div className="post-main"><div className="post-copy"><div className="tags"><Tag tone={post.is_published?'light':'cream'}>{post.is_published?'Community recipe':'Draft'}</Tag>{(post.dietary_tags||[]).slice(0,2).map(t=><Tag key={t}>{t}</Tag>)}</div><h3>{post.title}</h3><p>{post.description||'Shared from the Cooking Nexus community.'}</p><div className="post-meta"><Clock3 size={15}/>{post.prep_time_minutes||'—'} min <span>·</span> {(post.ingredients||[]).length} ingredients</div></div><div className="post-image" style={{backgroundImage:post.image_url?`url(${post.image_url})`:undefined}}>{!post.image_url&&<ChefHat size={39}/>}</div></div>
+ <div className="post-main"><div className="post-copy"><div className="tags"><Tag tone={post.is_published?'light':'cream'}>{post.is_published?'Community recipe':'Draft'}</Tag>{(post.dietary_tags||[]).slice(0,2).map(t=><Tag key={t}>{t}</Tag>)}</div><h3>
+    <Link
+        to={`/recipes/${encodeURIComponent(post.id)}`}
+        style={{
+            color: 'inherit',
+            textDecoration: 'none'
+        }}
+    >
+        {post.title}
+    </Link>
+</h3><p>{post.description||'Shared from the Cooking Nexus community.'}</p><div className="post-meta"><Clock3 size={15}/>{post.prep_time_minutes||'—'} min <span>·</span> {(post.ingredients||[]).length} ingredients</div></div><div className="post-image" style={{backgroundImage:post.image_url?`url(${post.image_url})`:undefined}}>{!post.image_url&&<ChefHat size={39}/>}</div></div>
+ <div style={{padding: '0 20px 16px'}}>
+    <Link
+        className="btn btn-primary"
+        to={`/recipes/${encodeURIComponent(post.id)}`}
+    >
+        View recipe & instructions
+    </Link>
+ </div>
  {isOwner && <div className="post-owner-banner"><span>{post.is_published?'This recipe is visible in the community.':'This draft is visible only to you.'}</span><button onClick={()=>onPublish(post)}>{post.is_published?<EyeOff size={16}/>:<Eye size={16}/>} {post.is_published?'Unpublish':'Publish now'}</button></div>}
  {post.is_published&&<><div className="post-interactions"><button className={post.liked_by_me?'liked':''} onClick={()=>onLike(post)}><Heart size={18} fill={post.liked_by_me?'currentColor':'none'}/> {likes} likes</button><button onClick={()=>setShowComments(v=>!v)}><MessageCircle size={18}/> {(post.comments||[]).length} comments</button></div>
  {showComments&&<div className="post-comments"><div className="comment-list">{(post.comments||[]).length?(post.comments||[]).map(c=><div key={c.id} className="comment"><div><b>{c.author_name||'Cook'}</b> {c.body}</div>{String(c.user_id)===String(user?.id)&&<button aria-label="Delete comment" onClick={()=>onDeleteComment(c)} className="icon-button destructive"><Trash2 size={15}/></button>}</div>):<p className="muted">No comments yet. Start the conversation!</p>}</div><form onSubmit={submitComment} className="comment-form"><input value={comment} onChange={e=>setComment(e.target.value)} maxLength={500} placeholder="Write a kind comment…" aria-label="Comment"/><Button type="submit" disabled={!comment.trim()}><Send size={17}/></Button></form></div>}
